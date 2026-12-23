@@ -7,7 +7,9 @@
 ;   3. Compile this script:        iscc installer\phonecam.iss
 
 #define MyAppName "PhoneCam"
-#define MyAppVersion "2.0.3"
+#ifndef MyAppVersion
+#define MyAppVersion "2.0.4"
+#endif
 #define MyAppPublisher "PhoneCam"
 #define MyAppExeName "phonecam.exe"
 #define MyAppAdbSetupExeName "phonecam-adb-setup.exe"
