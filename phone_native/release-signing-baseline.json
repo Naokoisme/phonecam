@@ -1,12 +1,33 @@
 {
   "schemaVersion": 1,
   "applicationId": "com.phonecam.nativeapp",
-  "versionCode": 17,
-  "versionName": "0.2.8-mvp2-batch3.2.0.3h-portfix3",
-  "certificateSha256": "5423ea7166454aa5c39c49852c552932ef07350486976a95fc81880eb6963d1d",
-  "releaseTag": "v2.0.1",
-  "releaseUrl": "https://github.com/Naokoisme/phonecam/releases/tag/v2.0.1",
-  "assetName": "PhoneCam-Android-v0.2.8.apk",
-  "assetSha256": "b40b08208d1fbc1bd073d84f96d1cbc0944b1802f95a37c18ef1b8c48eec2ee5",
-  "verifiedAt": "2026-08-12 21:27 (Asia/Shanghai)"
+  "versionCode": 19,
+  "versionName": "0.2.10",
+  "certificateSha256": "25940e73638b65be63fdedddf636f461afa636a810b626fc5fdf924a0ed3cedf",
+  "releaseTag": "v2.0.4",
+  "releaseUrl": "https://github.com/Naokoisme/phonecam/releases/tag/v2.0.4",
+  "assetName": "PhoneCam-Android-v2.0.4.apk",
+  "assetSha256": "4fc58c85bcbc091114baf25b9e5a222c149b1597a6a4fccef7a87b47b939e7f7",
+  "verifiedAt": "2026-12-23 (Asia/Shanghai)",
+  "signingMigration": {
+    "type": "new-key-requires-reinstall",
+    "reason": "Original signing credentials unavailable; maintainer explicitly approved replacement. This is not Android signing lineage rotation.",
+    "previousReleaseTag": "v2.0.3",
+    "previousVersionCode": 18,
+    "previousVersionName": "0.2.9",
+    "previousCertificateSha256": "5423ea7166454aa5c39c49852c552932ef07350486976a95fc81880eb6963d1d",
+    "previousAssetSha256": "fc4b3101ac60d19da670f783938ed8490248f34edcb28dfcbc248e2ca104e026",
+    "historicalBaseline": {
+      "schemaVersion": 1,
+      "applicationId": "com.phonecam.nativeapp",
+      "versionCode": 17,
+      "versionName": "0.2.8-mvp2-batch3.2.0.3h-portfix3",
+      "certificateSha256": "5423ea7166454aa5c39c49852c552932ef07350486976a95fc81880eb6963d1d",
+      "releaseTag": "v2.0.1",
+      "releaseUrl": "https://github.com/Naokoisme/phonecam/releases/tag/v2.0.1",
+      "assetName": "PhoneCam-Android-v0.2.8.apk",
+      "assetSha256": "b40b08208d1fbc1bd073d84f96d1cbc0944b1802f95a37c18ef1b8c48eec2ee5",
+      "verifiedAt": "2026-08-12 21:27 (Asia/Shanghai)"
+    }
+  }
 }

@@ -12,6 +12,8 @@ on:
   push:
     tags:
       - 'v*'
+      # v2.0.4 is built against its signed draft before publication.
+      - '!v2.0.4'
   pull_request:
     branches:
       - master
@@ -45,9 +47,9 @@ env:
   VCPKG_ROOT: ${{ github.workspace }}\.vcpkg
   VCPKG_DOWNLOADS: ${{ github.workspace }}\.vcpkg-downloads
   VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}\.vcpkg-bincache
-  ANDROID_APK_RELEASE_TAG: v2.0.2
-  ANDROID_APK_NAME: PhoneCam-Android-v0.2.9.apk
-  ANDROID_APK_SHA256: fc4b3101ac60d19da670f783938ed8490248f34edcb28dfcbc248e2ca104e026
+  ANDROID_APK_RELEASE_TAG: v2.0.4
+  ANDROID_APK_NAME: PhoneCam-Android-v2.0.4.apk
+  ANDROID_APK_SHA256: 4fc58c85bcbc091114baf25b9e5a222c149b1597a6a4fccef7a87b47b939e7f7
 
 jobs:
   windows-installer:
@@ -152,7 +154,7 @@ jobs:
 
           # 复制为统一公开命名 PhoneCam-Android-v${APP_VERSION}.apk，保留哈希与签名
           $publicApk = Join-Path $apkDir "PhoneCam-Android-v$env:APP_VERSION.apk"
-          Copy-Item -LiteralPath $apk -Destination $publicApk -Force
+          if ($apk -ne $publicApk) { Copy-Item -LiteralPath $apk -Destination $publicApk -Force }
 
           $checksumPath = "$publicApk.sha256"
           "$actualHash *$(Split-Path -Leaf $publicApk)" |
@@ -225,10 +227,25 @@ jobs:
           $installer = $env:WINDOWS_INSTALLER_PATH
           $androidApk = $env:ANDROID_APK_PATH
           $notesFile = $env:RELEASE_NOTES_PATH
+          $installerChecksum = $env:WINDOWS_INSTALLER_CHECKSUM_PATH
+          $androidChecksum = $env:ANDROID_APK_CHECKSUM_PATH
+
+          # Signing migration must stay in draft until the maintainer verifies both assets.
+          if ($tag -eq 'v2.0.4') {
+            $isDraft = gh release view $tag --repo $env:GITHUB_REPOSITORY --json isDraft --jq '.isDraft'
+            if ($LASTEXITCODE -ne 0 -or $isDraft -ne 'true') {
+              throw 'v2.0.4 requires an existing draft release; refusing automatic publication.'
+            }
+            gh release upload $tag $installer $installerChecksum $androidChecksum --clobber --repo $env:GITHUB_REPOSITORY
+            if ($LASTEXITCODE -ne 0) { throw 'Failed to stage v2.0.4 draft assets.' }
+            gh release edit $tag --notes-file $notesFile --repo $env:GITHUB_REPOSITORY
+            if ($LASTEXITCODE -ne 0) { throw 'Failed to update draft release notes.' }
+            exit 0
+          }
 
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $installer $androidApk `
+            gh release upload $tag $installer $installerChecksum $androidApk $androidChecksum `
               --clobber --repo $env:GITHUB_REPOSITORY
             if ($LASTEXITCODE -ne 0) { throw "Failed to upload release assets for $tag." }
 
@@ -237,7 +254,7 @@ jobs:
               --repo $env:GITHUB_REPOSITORY
             if ($LASTEXITCODE -ne 0) { throw "Failed to update release notes for $tag." }
           } else {
-            gh release create $tag $installer $androidApk `
+            gh release create $tag $installer $installerChecksum $androidApk $androidChecksum `
               --repo $env:GITHUB_REPOSITORY `
               --target $env:GITHUB_SHA `
               --title "PhoneCam $tag" `

@@ -269,7 +269,8 @@ if ($AndroidApkPath) {
     & $verifyApkScript `
         -CandidateApk $resolvedAndroidApk `
         -PreviousReleaseApk $PreviousReleaseApk `
-        -TrustedBaselineFile $TrustedBaselineFile
+        -TrustedBaselineFile $TrustedBaselineFile `
+        -AllowExactBaselineArtifact:([bool]$TrustedBaselineFile)
 
     $apkDestination = Join-Path $stagingDir "apk"
     New-Item -ItemType Directory -Path $apkDestination -Force | Out-Null

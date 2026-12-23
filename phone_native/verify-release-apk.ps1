@@ -5,7 +5,10 @@ param(
 
     [string]$PreviousReleaseApk = "",
 
-    [string]$TrustedBaselineFile = ""
+    [string]$TrustedBaselineFile = "",
+
+    # Installer staging may reuse the exact, already-approved APK; never used by release builds.
+    [switch]$AllowExactBaselineArtifact
 )
 
 Set-StrictMode -Version Latest
@@ -118,6 +121,10 @@ function Get-ApkReleaseInfo {
 if (-not $PreviousReleaseApk -and -not $TrustedBaselineFile) {
     throw "[BLOCKED] 缺少可信上一正式 APK 或签名基线，不能验证签名连续性。"
 }
+if ($AllowExactBaselineArtifact -and (-not $TrustedBaselineFile -or $PreviousReleaseApk)) {
+    throw "[FAIL] Exact baseline artifact reuse requires only TrustedBaselineFile."
+}
+
 if ($PreviousReleaseApk -and $TrustedBaselineFile) {
     throw "[FAIL] PreviousReleaseApk 与 TrustedBaselineFile 只能选择一个信任来源。"
 }
@@ -157,6 +164,17 @@ if ($PreviousReleaseApk) {
         VersionName = [string]$baseline.versionName
         CertificateSha256 = ([string]$baseline.certificateSha256).ToLowerInvariant()
     }
+}
+
+if ($AllowExactBaselineArtifact -and $candidate.VersionCode -eq $previous.VersionCode) {
+    if ($candidate.VersionName -ne $previous.VersionName -or
+        $candidate.CertificateSha256 -ne $previous.CertificateSha256 -or
+        $candidate.FileSha256 -ne ([string]$baseline.assetSha256).ToLowerInvariant()) {
+        throw "[FAIL] Exact baseline APK mismatch (version, certificate or file SHA-256)."
+    }
+    Write-Host "[PASS] Exact approved baseline APK verified" -ForegroundColor Green
+    Write-Host "  candidateSha256=$($candidate.FileSha256)"
+    return
 }
 
 if ($candidate.VersionCode -le $previous.VersionCode) {
