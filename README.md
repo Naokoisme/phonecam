@@ -11,16 +11,16 @@ Turn your Android phone into a USB or Wi-Fi webcam for Windows. Free and open so
 
 ## 下载
 
-支持 **Windows 10/11（x64）** 和 **Android 7.0 及以上**。两端配套使用，当前发布版本为 **v2.0.3**。
+支持 **Windows 10/11（x64）** 和 **Android 7.0 及以上**。两端配套使用，当前发布版本为 **v2.0.4**。
 
 | 安装到哪里 | 下载 |
 |---|---|
-| Windows 电脑 | [下载电脑端 v2.0.3](https://github.com/Naokoisme/phonecam/releases/download/v2.0.3/PhoneCam-Windows-v2.0.3.exe) |
-| Android 手机 | [下载手机端 v2.0.3](https://github.com/Naokoisme/phonecam/releases/download/v2.0.3/PhoneCam-Android-v2.0.3.apk) |
+| Windows 电脑 | [下载电脑端 v2.0.4](https://github.com/Naokoisme/phonecam/releases/download/v2.0.4/PhoneCam-Windows-v2.0.4.exe) |
+| Android 手机 | [下载手机端 v2.0.4](https://github.com/Naokoisme/phonecam/releases/download/v2.0.4/PhoneCam-Android-v2.0.4.apk) |
 
 电脑安装包带有手机端安装工具。通过电脑向导装好手机端后，无需重复下载 APK；使用 Wi-Fi 时也可以在手机上手动安装。
 
-[查看本版更新](docs/releases/v2.0.3.md) · [历史版本](https://github.com/Naokoisme/phonecam/releases)
+[查看本版更新](docs/releases/v2.0.4.md) · [历史版本](https://github.com/Naokoisme/phonecam/releases)
 
 ## 快速开始
 
