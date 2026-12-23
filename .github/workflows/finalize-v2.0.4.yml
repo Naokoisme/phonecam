@@ -17,19 +17,19 @@ concurrency:
 
 jobs:
   finalize:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.id == 51334676155 && github.event.workflow_run.conclusion == 'success') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.id == 51357152851 && github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_SHA: ff231955da65c8e35bf347da488d2e69a62d607d
+      RELEASE_SHA: 3baa3df78e17a60dc6949025f4aa5ff879abe8c3
       APK_SHA: 4fc58c85bcbc091114baf25b9e5a222c149b1597a6a4fccef7a87b47b939e7f7
     steps:
       - name: Verify exact Windows workflow and draft assets
         shell: bash
         run: |
           set -euo pipefail
-          gh run view 51334676155 --repo "$GITHUB_REPOSITORY" --json status,conclusion,headSha > run.json
+          gh run view 51357152851 --repo "$GITHUB_REPOSITORY" --json status,conclusion,headSha > run.json
           gh release view v2.0.4 --repo "$GITHUB_REPOSITORY" --json isDraft,tagName,targetCommitish,assets > release.json
           python - <<'PY'
           import json, os
