@@ -9,16 +9,16 @@ Turn your Android phone into a webcam for a Windows PC over USB or Wi-Fi. PhoneC
 
 ## Download
 
-PhoneCam supports **Windows 10/11 (x64)** and **Android 7.0 or later**. The Windows and Android apps work together. The current release is **v2.0.3**.
+PhoneCam supports **Windows 10/11 (x64)** and **Android 7.0 or later**. The Windows and Android apps work together. The current release is **v2.0.4**.
 
 | Install on | Download |
 |---|---|
-| Windows PC | [PhoneCam for Windows v2.0.3](https://github.com/Naokoisme/phonecam/releases/download/v2.0.3/PhoneCam-Windows-v2.0.3.exe) |
-| Android phone | [PhoneCam for Android v2.0.3](https://github.com/Naokoisme/phonecam/releases/download/v2.0.3/PhoneCam-Android-v2.0.3.apk) |
+| Windows PC | [PhoneCam for Windows v2.0.4](https://github.com/Naokoisme/phonecam/releases/download/v2.0.4/PhoneCam-Windows-v2.0.4.exe) |
+| Android phone | [PhoneCam for Android v2.0.4](https://github.com/Naokoisme/phonecam/releases/download/v2.0.4/PhoneCam-Android-v2.0.4.apk) |
 
 The Windows installer includes a tool that can install the companion Android app. You only need to download the APK separately when installing it manually.
 
-[Release notes](docs/releases/v2.0.3.en.md) · [All releases](https://github.com/Naokoisme/phonecam/releases)
+[Release notes](docs/releases/v2.0.4.en.md) · [All releases](https://github.com/Naokoisme/phonecam/releases)
 
 ## Quick start
 
