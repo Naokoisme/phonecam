@@ -1,0 +1,69 @@
+name: Finalize PhoneCam v2.0.4 draft
+# One-time, exact-run publication gate. This cannot publish any other tag.
+on:
+  workflow_run:
+    workflows: ["Build and publish release"]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: finalize-phonecam-v2-0-4
+  cancel-in-progress: false
+
+jobs:
+  finalize:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.id == 51334676155 && github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_SHA: ff231955da65c8e35bf347da488d2e69a62d607d
+      APK_SHA: 4fc58c85bcbc091114baf25b9e5a222c149b1597a6a4fccef7a87b47b939e7f7
+    steps:
+      - name: Verify exact Windows workflow and draft assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run view 51334676155 --repo "$GITHUB_REPOSITORY" --json status,conclusion,headSha > run.json
+          gh release view v2.0.4 --repo "$GITHUB_REPOSITORY" --json isDraft,tagName,targetCommitish,assets > release.json
+          python - <<'PY'
+          import json, os
+          run=json.load(open('run.json'))
+          rel=json.load(open('release.json'))
+          assert run['status']=='completed' and run['conclusion']=='success' and run['headSha']==os.environ['RELEASE_SHA'], 'Unexpected Windows workflow result'
+          assert rel['isDraft'] and rel['tagName']=='v2.0.4' and rel['targetCommitish']==os.environ['RELEASE_SHA'], 'Expected the exact release draft'
+          expected={'PhoneCam-Android-v2.0.4.apk','PhoneCam-Android-v2.0.4.apk.sha256','PhoneCam-Windows-v2.0.4.exe','PhoneCam-Windows-v2.0.4.exe.sha256'}
+          assets=rel['assets']
+          assert len(assets)==4 and {a['name'] for a in assets}==expected, 'Missing or unexpected release asset'
+          assert all(a['state']=='uploaded' and a['size']>0 and a.get('digest','').startswith('sha256:') for a in assets), 'Asset upload or digest incomplete'
+          a={x['name']:x for x in assets}
+          assert a['PhoneCam-Android-v2.0.4.apk']['size']==2800921 and a['PhoneCam-Android-v2.0.4.apk']['digest']=='sha256:'+os.environ['APK_SHA'], 'APK digest mismatch'
+          assert a['PhoneCam-Windows-v2.0.4.exe']['size']>1000000, 'Windows installer is unexpectedly small'
+          print('Verified exact successful Windows build and four draft assets.')
+          PY
+          mkdir sums
+          gh release download v2.0.4 --repo "$GITHUB_REPOSITORY" --pattern '*.sha256' --dir sums
+          python - <<'PY'
+          import hashlib, json, pathlib
+          assets={x['name']:x for x in json.load(open('release.json'))['assets']}
+          for name in ('PhoneCam-Android-v2.0.4.apk','PhoneCam-Windows-v2.0.4.exe'):
+              check=pathlib.Path('sums',name+'.sha256')
+              raw=check.read_bytes()
+              assert assets[check.name]['digest']=='sha256:'+hashlib.sha256(raw).hexdigest(), 'Checksum asset digest mismatch'
+              parts=raw.decode('ascii').strip().split()
+              assert len(parts)==2 and parts[1].lstrip('*')==name, 'Checksum filename mismatch'
+              assert assets[name]['digest']=='sha256:'+parts[0].lower(), 'Asset and recorded SHA-256 differ'
+              print('Verified asset SHA-256:',name,parts[0])
+          PY
+      - name: Publish verified draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release edit v2.0.4 --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          gh release view v2.0.4 --repo "$GITHUB_REPOSITORY" --json isDraft,tagName,url
+          test "$(gh release view v2.0.4 --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')" = false
